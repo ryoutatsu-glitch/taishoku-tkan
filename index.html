@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>退職給付会計を「T勘6つ」で解く</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --paper:#f5f1e8;
+    --paper-2:#ede7d6;
+    --accent:#b8332a;
+    --accent-2:#2a5a6b;
+    --muted:#6b6258;
+    --rule:#1a1a1a;
+    --debit:#2a5a6b;
+    --credit:#b8332a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New',sans-serif;
+    font-size:15px;
+    line-height:1.8;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184,51,42,.04) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(42,90,107,.05) 0, transparent 40%);
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:60px 40px 120px}
+
+  /* Header */
+  header.hero{
+    border-top:6px double var(--ink);
+    border-bottom:1px solid var(--ink);
+    padding:28px 0 36px;
+    margin-bottom:48px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.3em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'Shippori Mincho',serif;
+    font-weight:800;
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.25;
+    letter-spacing:-.01em;
+  }
+  h1 .mark{color:var(--accent);font-style:italic}
+  .lead{
+    margin-top:18px;
+    font-size:16px;
+    color:var(--muted);
+    max-width:640px;
+  }
+  .meta{
+    position:absolute;right:0;top:28px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--muted);
+    text-align:right;line-height:1.6;
+  }
+
+  /* Section */
+  section{margin:72px 0 0}
+  h2{
+    font-family:'Shippori Mincho',serif;
+    font-size:28px;font-weight:700;
+    margin-bottom:24px;
+    padding-bottom:10px;
+    border-bottom:2px solid var(--ink);
+    display:flex;align-items:baseline;gap:14px;
+  }
+  h2 .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;color:var(--accent);
+    letter-spacing:.15em;
+  }
+  h3{
+    font-family:'Shippori Mincho',serif;
+    font-size:19px;font-weight:700;
+    margin:32px 0 12px;color:var(--accent-2);
+  }
+  p{margin:12px 0}
+  p + p{margin-top:14px}
+  strong{background:linear-gradient(transparent 60%,rgba(184,51,42,.18) 60%);font-weight:700}
+
+  /* Callout */
+  .callout{
+    background:var(--paper-2);
+    border-left:4px solid var(--accent);
+    padding:18px 22px;
+    margin:24px 0;
+    font-size:14.5px;
+  }
+  .callout .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.2em;
+    color:var(--accent);margin-bottom:6px;
+  }
+
+  /* T-account layout */
+  .layout-board{
+    background:var(--paper-2);
+    padding:32px 28px;
+    margin:28px 0;
+    border:1px solid var(--ink);
+    box-shadow:6px 6px 0 var(--ink);
+  }
+  .row-top{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:18px;margin-bottom:22px;
+  }
+  .row-bottom{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:18px;
+  }
+
+  .taccount{
+    background:var(--paper);
+    border:1.5px solid var(--ink);
+    padding:0;
+    display:flex;flex-direction:column;
+    min-height:180px;
+    position:relative;
+  }
+  .taccount .title{
+    background:var(--ink);color:var(--paper);
+    padding:8px 12px;
+    font-family:'Shippori Mincho',serif;
+    font-size:13px;font-weight:700;
+    text-align:center;letter-spacing:.05em;
+  }
+  .taccount .title .side{
+    display:inline-block;font-size:9px;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.2em;opacity:.7;margin-left:6px;
+  }
+  .tgrid{
+    flex:1;display:grid;
+    grid-template-columns:1fr 1fr;
+    position:relative;
+  }
+  .tgrid::before{
+    content:"";position:absolute;top:0;bottom:0;left:50%;
+    width:1.5px;background:var(--ink);
+  }
+  .tside{padding:10px 10px;font-size:12.5px}
+  .tside.d{border-right:none}
+  .tside .head{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:.2em;
+    color:var(--muted);margin-bottom:6px;
+    text-align:center;
+    border-bottom:1px dashed var(--muted);
+    padding-bottom:3px;
+  }
+  .tside.d .head{color:var(--debit)}
+  .tside.c .head{color:var(--credit)}
+  .entry{
+    display:flex;justify-content:space-between;
+    font-size:11.5px;padding:2px 0;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .entry .amt{font-weight:500}
+
+  /* Label for position */
+  .pos-label{
+    position:absolute;top:-12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;background:var(--accent);color:var(--paper);
+    padding:2px 8px;letter-spacing:.2em;
+  }
+
+  /* Arrows/flows */
+  .flow-table{
+    width:100%;border-collapse:collapse;
+    margin:20px 0;font-size:13.5px;
+  }
+  .flow-table th{
+    background:var(--ink);color:var(--paper);
+    padding:10px 12px;text-align:left;
+    font-family:'Shippori Mincho',serif;
+    font-weight:500;font-size:13px;
+  }
+  .flow-table td{
+    padding:10px 12px;
+    border-bottom:1px solid rgba(0,0,0,.15);
+    vertical-align:top;
+  }
+  .flow-table tr:nth-child(even) td{background:rgba(0,0,0,.025)}
+  .flow-table .dir{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:var(--accent-2);
+    white-space:nowrap;
+  }
+  .flow-table code{
+    background:var(--paper-2);padding:1px 6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+  }
+
+  /* Principle card */
+  .principle{
+    display:grid;grid-template-columns:auto 1fr;
+    gap:20px;align-items:center;
+    padding:22px 26px;margin:24px 0;
+    background:var(--ink);color:var(--paper);
+  }
+  .principle .big{
+    font-family:'Shippori Mincho',serif;
+    font-size:46px;font-weight:800;
+    color:var(--paper-2);line-height:1;
+  }
+  .principle p{margin:0;font-size:14.5px}
+
+  /* Final check list */
+  ol.checks{list-style:none;counter-reset:c;margin:16px 0}
+  ol.checks li{
+    counter-increment:c;
+    padding:10px 0 10px 42px;
+    border-bottom:1px dotted var(--muted);
+    position:relative;
+  }
+  ol.checks li::before{
+    content:counter(c,decimal-leading-zero);
+    position:absolute;left:0;top:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;color:var(--accent);
+    font-weight:600;
+  }
+
+  /* Footer */
+  footer{
+    margin-top:100px;padding-top:24px;
+    border-top:2px solid var(--ink);
+    display:flex;justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;color:var(--muted);
+    letter-spacing:.15em;
+  }
+
+  @media print{
+    body{background:white}
+    .wrap{padding:20px}
+    .layout-board{box-shadow:none;break-inside:avoid}
+    section{break-inside:avoid}
+  }
+  @media(max-width:720px){
+    .row-top{grid-template-columns:1fr;gap:12px}
+    .row-bottom{grid-template-columns:1fr;max-width:100%}
+    .meta{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Accounting Note / 退職給付会計</div>
+  <h1>退職給付会計を<br><span class="mark">T勘6つ</span>で解く</h1>
+  <p class="lead">仕訳を一つずつ追うと迷子になる論点を、閉じた勘定連絡図として視覚化する解法。すべての取引を盤面内で両建てする、簿記1級・会計士受験生向け・個別財務諸表の基本形。</p>
+  <div class="meta">METHOD / T-ACCOUNT ×6<br>LEVEL / 簿記1級・会計士</div>
+</header>
+
+<section>
+  <h2><span class="num">01</span>なぜT勘6つなのか</h2>
+  <p>退職給付会計は、<strong>PBO（退職給付債務）・年金資産・数理計算上の差異・過去勤務費用・退職給付費用</strong>の5つの論点固有勘定が互いに動き合う、勘定連絡の複雑な論点です。仕訳を順番に追っていくと、どこで借方貸方のバランスが崩れたか追跡しにくく、最後の退職給付引当金残高でズレて初めて気づく、ということが起きがちです。</p>
+  <p>そこで、<strong>論点固有5勘定＋現金預金の計6つのT勘定を盤面として先に描き、取引ごとに借方・貸方を両建てで埋めていく</strong>方法を採ります。掛金拠出や一時金支払も盤面の内側に収まるので、<strong>すべての取引が例外なく「盤面内で両建て」</strong>となり、思考の切り替えが発生しません。</p>
+
+  <div class="callout">
+    <div class="label">CORE IDEA</div>
+    6つのT勘を「完全に閉じた系」とみなす。すべての取引は必ずこの6勘定の内側で両建てする。片側だけ動くケースが一切発生しないので、ミスの検知力が最大化される。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">02</span>盤面の作り方</h2>
+  <p>上段に3つ、下段に3つ。左列＝資産、中央＝費用／未認識、右列＝負債／未認識、というBS配置と揃えます。</p>
+
+  <div class="layout-board">
+    <div class="row-top">
+      <div class="taccount">
+        <div class="pos-label">資産</div>
+        <div class="title">年金資産<span class="side">ASSET</span></div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方（増加）</div></div>
+          <div class="tside c"><div class="head">貸方（減少）</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="pos-label">費用</div>
+        <div class="title">退職給付費用<span class="side">EXPENSE</span></div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方（増加）</div></div>
+          <div class="tside c"><div class="head">貸方（減少）</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="pos-label">負債</div>
+        <div class="title">退職給付債務<span class="side">PBO</span></div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方（減少）</div></div>
+          <div class="tside c"><div class="head">貸方（増加）</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="row-bottom">
+      <div class="taccount">
+        <div class="pos-label">資産</div>
+        <div class="title">現金預金<span class="side">CASH</span></div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方（増加）</div></div>
+          <div class="tside c"><div class="head">貸方（減少）</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="pos-label">未認識</div>
+        <div class="title">数理計算上の差異<span class="side">ACTUARIAL</span></div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="pos-label">未認識</div>
+        <div class="title">過去勤務費用<span class="side">PRIOR SERVICE</span></div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">03</span>取引別の両建てパターン</h2>
+  <p>各取引で、どの勘定の借方・貸方を動かすか。これを暗記レベルで入れると解答速度が劇的に上がります。</p>
+
+  <table class="flow-table">
+    <thead>
+      <tr><th style="width:22%">取引</th><th style="width:32%">借方</th><th style="width:32%">貸方</th><th>流れ</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>勤務費用</td>
+        <td>退職給付費用</td>
+        <td>退職給付債務</td>
+        <td class="dir">中央 → 右</td>
+      </tr>
+      <tr>
+        <td>利息費用</td>
+        <td>退職給付費用</td>
+        <td>退職給付債務</td>
+        <td class="dir">中央 → 右</td>
+      </tr>
+      <tr>
+        <td>期待運用収益</td>
+        <td>年金資産</td>
+        <td>退職給付費用</td>
+        <td class="dir">左 → 中央<br>※費用のマイナス</td>
+      </tr>
+      <tr>
+        <td>掛金拠出</td>
+        <td>年金資産</td>
+        <td>現金預金</td>
+        <td class="dir">上段左 ← 下段左<br>（左列内の移動）</td>
+      </tr>
+      <tr>
+        <td>年金給付支払</td>
+        <td>退職給付債務</td>
+        <td>年金資産</td>
+        <td class="dir">右 → 左<br>（両方とも減少）</td>
+      </tr>
+      <tr>
+        <td>一時金支払<br>（会社から直接）</td>
+        <td>退職給付債務</td>
+        <td>現金預金</td>
+        <td class="dir">上段右 → 下段左</td>
+      </tr>
+      <tr>
+        <td>数理差異発生<br>（債務不利差異）</td>
+        <td>数理計算上の差異</td>
+        <td>退職給付債務</td>
+        <td class="dir">下 → 右</td>
+      </tr>
+      <tr>
+        <td>数理差異の費用処理</td>
+        <td>退職給付費用</td>
+        <td>数理計算上の差異</td>
+        <td class="dir">中央 ← 下</td>
+      </tr>
+      <tr>
+        <td>過去勤務費用発生<br>（給付増額改訂）</td>
+        <td>過去勤務費用</td>
+        <td>退職給付債務</td>
+        <td class="dir">下 → 右</td>
+      </tr>
+      <tr>
+        <td>過去勤務費用の<br>費用処理</td>
+        <td>退職給付費用</td>
+        <td>過去勤務費用</td>
+        <td class="dir">中央 ← 下</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">04</span>数理差異発生のステップ</h2>
+  <p>数理計算上の差異の金額は、問題文で直接与えられることもありますが、実際残高との差額として<strong>盤面から自然にあぶり出される</strong>ケースが多いです。以下の4ステップで盤面を埋めていきます。</p>
+
+  <div class="callout">
+    <div class="label">PRINCIPLE</div>
+    数理差異は独立した数字ではなく、「予測どおりの動き＋制度改訂（過去勤務費用）＋未認識項目の償却をすべて反映した仮残高」と「問題文の実際残高」の差として盤面から出てくる。<strong>過去勤務費用は数理差異より先に処理する</strong>。順序を逆にすると過去勤務費用分が数理差異に混入する。
+  </div>
+
+  <h3>数値例の設定</h3>
+  <table class="flow-table">
+    <tbody>
+      <tr><td style="width:50%">期首PBO</td><td class="dir">10,000</td></tr>
+      <tr><td>期首年金資産</td><td class="dir">6,000</td></tr>
+      <tr><td>期首未認識数理差異（借方残）</td><td class="dir">800　<strong style="background:none">@5</strong>（残存償却年数）</td></tr>
+      <tr><td>期首未認識過去勤務費用（借方残）</td><td class="dir">450　<strong style="background:none">@9</strong>（残存償却年数）</td></tr>
+      <tr><td>割引率 / 長期期待運用収益率</td><td class="dir">3% / 2%</td></tr>
+      <tr><td>勤務費用</td><td class="dir">800</td></tr>
+      <tr><td>掛金拠出</td><td class="dir">500</td></tr>
+      <tr><td>年金給付支払</td><td class="dir">400</td></tr>
+      <tr><td>期末PBO（実際残高）</td><td class="dir">11,000</td></tr>
+      <tr><td>期末年金資産（実際残高）</td><td class="dir">6,120</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12.5px;color:var(--muted)">※ 期首未認識残高の横に残存償却年数を <code>@5</code> <code>@9</code> とメモしておくと、当期償却額が即算出できる。当期発生分については当期から償却開始（発生翌期開始の指示がある場合はそれに従う）。</p>
+
+  <h3>Step 1 — 期首残高を置く</h3>
+  <p>PBO貸方に10,000、年金資産借方に6,000、未認識差異T勘の借方に800（@5）、未認識過去勤務費用T勘の借方に450（@9）。</p>
+  <div class="layout-board">
+    <div class="row-top">
+      <div class="taccount">
+        <div class="title">年金資産</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div><div class="entry"><span>期首</span><span class="amt">6,000</span></div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">退職給付費用</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">退職給付債務</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div><div class="entry"><span>期首</span><span class="amt">10,000</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="row-bottom">
+      <div class="taccount">
+        <div class="title">現金預金</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">数理計算上の差異</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div><div class="entry"><span>期首 @5</span><span class="amt">800</span></div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">過去勤務費用</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div><div class="entry"><span>期首 @9</span><span class="amt">450</span></div></div>
+          <div class="tside c"><div class="head">貸方</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Step 2 — 予測ベース取引・過去勤務費用・未認識償却を全部記入する</h3>
+  <p>「数理差異がゼロだった場合」の動きを全て入れます。利息費用 = 10,000×3% = 300、期待運用収益 = 6,000×2% = 120、数理差異償却 = 800÷5 = 160、過去勤務費用償却 = 450÷9 = 50。</p>
+  <div class="callout" style="margin:14px 0 18px">
+    <div class="label">ORDER OF OPERATIONS</div>
+    当期に制度改訂による<strong>過去勤務費用の新規発生</strong>があれば、このStep 2で先に処理すること。仕訳は <code>(借)過去勤務費用 ×× / (貸)退職給付債務 ××</code>。なお利息費用は基準上「期首の退職給付債務×割引率」で算定する定めなので、期中発生の過去勤務費用を<strong>当期の</strong>利息費用の計算基礎には含めない。ただし過去勤務費用の発生により<strong>PBO勘定の残高自体は増加している</strong>（未認識過去勤務費用として遅延認識されるのは費用処理側であってPBOそのものではない）ため、翌期の期首PBOを基礎とする利息費用には自動的に反映される。今回の数値例では当期新規発生はなく、期首未認識残高の償却のみ。
+  </div>
+  <div class="layout-board">
+    <div class="row-top">
+      <div class="taccount">
+        <div class="title">年金資産</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>期首</span><span class="amt">6,000</span></div>
+            <div class="entry"><span>期待収益</span><span class="amt">120</span></div>
+            <div class="entry"><span>掛金</span><span class="amt">500</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>給付</span><span class="amt">400</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">退職給付費用</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>勤務費用</span><span class="amt">800</span></div>
+            <div class="entry"><span>利息費用</span><span class="amt">300</span></div>
+            <div class="entry"><span>差異償却</span><span class="amt">160</span></div>
+            <div class="entry"><span>過勤償却</span><span class="amt">50</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>期待収益</span><span class="amt">120</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">退職給付債務</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>給付</span><span class="amt">400</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>期首</span><span class="amt">10,000</span></div>
+            <div class="entry"><span>勤務費用</span><span class="amt">800</span></div>
+            <div class="entry"><span>利息費用</span><span class="amt">300</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row-bottom">
+      <div class="taccount">
+        <div class="title">現金預金</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>掛金</span><span class="amt">500</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">数理計算上の差異</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>期首 @5</span><span class="amt">800</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>償却</span><span class="amt">160</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">過去勤務費用</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>期首 @9</span><span class="amt">450</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>償却</span><span class="amt">50</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Step 3 — 仮残高を計算する</h3>
+  <p>この時点でのPBO・年金資産残高を仮計算。これが「数理差異ゼロと仮定した場合の期末残高」です。</p>
+  <table class="flow-table">
+    <tbody>
+      <tr><td style="width:50%">PBO仮残高</td><td class="dir">10,000 + 800 + 300 − 400 = <strong style="background:none">10,700</strong></td></tr>
+      <tr><td>年金資産仮残高</td><td class="dir">6,000 + 120 + 500 − 400 = <strong style="background:none">6,220</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Step 4 — 実際残高との差額を数理差異で埋める</h3>
+  <p>問題文の実際残高と仮残高を比較し、差額を数理計算上の差異T勘で両建てします。</p>
+  <table class="flow-table">
+    <tbody>
+      <tr><td style="width:50%"><strong style="background:none">PBO側</strong>：実際11,000 − 仮残高10,700</td><td class="dir">＝ ＋300（債務増加＝不利差異）</td></tr>
+      <tr><td>仕訳</td><td class="dir"><code>(借)数理差異 300 / (貸)退職給付債務 300</code></td></tr>
+      <tr><td><strong style="background:none">年金資産側</strong>：実際6,120 − 仮残高6,220</td><td class="dir">＝ −100（資産減少＝不利差異）</td></tr>
+      <tr><td>仕訳</td><td class="dir"><code>(借)数理差異 100 / (貸)年金資産 100</code></td></tr>
+    </tbody>
+  </table>
+  <p>当期発生差異 合計400。これを盤面に反映させた完成版がこちら。</p>
+
+  <div class="layout-board">
+    <div class="row-top">
+      <div class="taccount">
+        <div class="title">年金資産</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>期首</span><span class="amt">6,000</span></div>
+            <div class="entry"><span>期待収益</span><span class="amt">120</span></div>
+            <div class="entry"><span>掛金</span><span class="amt">500</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>給付</span><span class="amt">400</span></div>
+            <div class="entry" style="color:var(--accent);font-weight:700"><span>数理差異</span><span class="amt">100</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">退職給付費用</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>勤務費用</span><span class="amt">800</span></div>
+            <div class="entry"><span>利息費用</span><span class="amt">300</span></div>
+            <div class="entry"><span>差異償却</span><span class="amt">160</span></div>
+            <div class="entry"><span>過勤償却</span><span class="amt">50</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>期待収益</span><span class="amt">120</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">退職給付債務</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>給付</span><span class="amt">400</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>期首</span><span class="amt">10,000</span></div>
+            <div class="entry"><span>勤務費用</span><span class="amt">800</span></div>
+            <div class="entry"><span>利息費用</span><span class="amt">300</span></div>
+            <div class="entry" style="color:var(--accent);font-weight:700"><span>数理差異</span><span class="amt">300</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row-bottom">
+      <div class="taccount">
+        <div class="title">現金預金</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div></div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>掛金</span><span class="amt">500</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">数理計算上の差異</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>期首 @5</span><span class="amt">800</span></div>
+            <div class="entry" style="color:var(--accent);font-weight:700"><span>PBO側 @10</span><span class="amt">300</span></div>
+            <div class="entry" style="color:var(--accent);font-weight:700"><span>資産側 @10</span><span class="amt">100</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>償却</span><span class="amt">160</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="taccount">
+        <div class="title">過去勤務費用</div>
+        <div class="tgrid">
+          <div class="tside d"><div class="head">借方</div>
+            <div class="entry"><span>期首 @9</span><span class="amt">450</span></div>
+          </div>
+          <div class="tside c"><div class="head">貸方</div>
+            <div class="entry"><span>償却</span><span class="amt">50</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="label">KEY</div>
+    PBO側と年金資産側は<strong>それぞれ独立に</strong>差額計算する。当期発生分（@10 とメモ）は次年度以降 @9, @8... と残存年数を減らしていく。期首残高の @5・@9 メモと合わせて、償却管理が盤面上で完結する。
+  </div>
+</section>
+
+
+<section>
+  <h2><span class="num">05</span>最終ステップ：残高から引当金を導く</h2>
+
+  <div class="principle">
+    <div class="big">=</div>
+    <p>各T勘の借方・貸方の差額（残高）を出し、次の式に投入するだけで退職給付引当金が出ます。盤面が閉じていれば、必ず数字が合います。</p>
+  </div>
+
+  <h3>退職給付引当金の算定式</h3>
+  <table class="flow-table">
+    <tbody>
+      <tr><td style="width:40%">退職給付債務（PBO）</td><td class="dir">＋（右T勘の貸方残）</td></tr>
+      <tr><td>年金資産</td><td class="dir">−（左T勘の借方残）</td></tr>
+      <tr><td>未認識数理計算上の差異</td><td class="dir">−（下段中央T勘の借方残）※</td></tr>
+      <tr><td>未認識過去勤務費用</td><td class="dir">−（下段右T勘の借方残）※</td></tr>
+      <tr style="background:var(--ink);color:var(--paper)"><td><strong style="background:none;color:var(--paper)">＝ 退職給付引当金</strong></td><td class="dir" style="color:var(--paper-2)">BS負債の部</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--muted)">※ 符号は発生方向による。債務の不利差異・給付増額型の過去勤務費用であれば借方残となり、引当金から控除。逆方向の場合は符号が反転する。</p>
+
+  <h3>数値例で確認</h3>
+  <p>セクション04で完成した盤面から、各T勘の残高を算定式に投入します。</p>
+  <table class="flow-table">
+    <tbody>
+      <tr><td style="width:50%">退職給付債務残高</td><td class="dir">11,000</td></tr>
+      <tr><td>年金資産残高</td><td class="dir">△ 6,120</td></tr>
+      <tr><td>未認識数理差異残高（800＋300＋100−160）</td><td class="dir">△ 1,040</td></tr>
+      <tr><td>未認識過去勤務費用残高（450−50）</td><td class="dir">△ 400</td></tr>
+      <tr style="background:var(--ink);color:var(--paper)"><td><strong style="background:none;color:var(--paper)">期末退職給付引当金</strong></td><td class="dir" style="color:var(--paper-2)"><strong style="background:none;color:var(--paper-2)">3,440</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <div class="label">CROSS-CHECK</div>
+    別ルートで検算 — 期首引当金（10,000 − 6,000 − 800 − 450 ＝ <strong>2,750</strong>）＋ 当期退職給付費用 <strong>1,190</strong>（＝800＋300−120＋160＋50）− 掛金拠出 <strong>500</strong> ＝ <strong>3,440</strong> ✓
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">06</span>補足コラム：償却開始時期の理論</h2>
+  <p>数理計算上の差異・過去勤務費用の費用処理を<strong>いつから開始するか</strong>は、計算問題で問題文の指示に従って処理します。ただし両者の取扱いには非対称性があり、受験生が最もミスしやすいポイントなので、ここで基準の規定構造を整理しておきます。</p>
+
+  <h3>原則：発生年度から償却</h3>
+  <p>退職給付会計基準（企業会計基準第26号）第24項・25項では、数理計算上の差異・過去勤務費用ともに<strong>発生した期から、平均残存勤務期間以内の一定の年数で按分して費用処理</strong>することとされています。</p>
+  <p style="font-size:13.5px">理論的根拠は<strong>期間対応原則との整合性</strong>。差異や給付変動は対応する勤務便益・制度改訂の影響が発生時点で確定している以上、発生時点から費用化を開始するのが会計期間に応じた合理的な配分といえます。過去勤務費用については、改訂後の給付水準による便益を従業員が享受する期間（将来の勤務期間）にわたり費用配分する発想です。</p>
+
+  <h3>例外：数理計算上の差異のみ「翌期開始」が認められる</h3>
+  <p>実務上の便宜として、<strong>数理計算上の差異については、当期の発生額を翌期から費用処理する方法</strong>が認められています（同基準 注7）。</p>
+  <p style="font-size:13.5px">実務的根拠は<strong>事務負担の軽減</strong>。数理計算上の差異は期末の実際残高確定を待って初めて金額が確定するため、発生年度から当期費用に織り込もうとすると期末近辺で計算・修正の手間が集中します。翌期首から償却開始とすれば、当期は発生額の認識のみにとどめ、費用計算は翌期以降にずらせます。</p>
+
+  <div class="callout" style="border-left-color:var(--accent)">
+    <div class="label">重要な非対称性</div>
+    <strong>この翌期開始の特例は数理計算上の差異にのみ認められ、過去勤務費用には認められない</strong>。基準 注9（過去勤務費用の特例）には「翌期から費用処理する方法」の規定が存在しない。理由は、過去勤務費用は制度改訂日（労使合意による規程変更の決定・周知日）に金額が確定するため、期末まで待つ必要がなく、事務負担軽減の根拠が成り立たないから。したがって過去勤務費用は<strong>原則どおり発生年度から償却開始</strong>する一択となる。
+  </div>
+
+  <div class="callout">
+    <div class="label">EXAM TIP</div>
+    問題文の指示パターン：<strong>①「発生年度から償却」</strong>＝原則処理（両者共通）。<strong>②「翌期から償却」</strong>＝<strong>数理差異のみ</strong>に適用可能な例外処理。過去勤務費用についてこの指示が与えられることはない（与えられていたら問題文の誤りを疑う）。③ 指示なし ＝ 原則（発生年度から）。
+  </div>
+
+  <h3>平均残存勤務期間とは</h3>
+  <p style="font-size:13.5px">償却年数の上限となる「平均残存勤務期間」は、<strong>現存する従業員が退職するまでの平均的な勤務期間</strong>を指します。採用基準は問題文で与えられますが、この期間「以内」であれば企業は任意の年数を選択でき、定額法または定率法で規則的に処理します。変更は正当な理由がある場合に限られます。</p>
+  <p style="font-size:13.5px">本資料の数値例で使った <code>@5</code> <code>@9</code> <code>@10</code> というメモは、まさに「各差異・過去勤務費用が何年で償却され切るか」の残存年数を示したものです。</p>
+</section>
+
+<section>
+  <h2><span class="num">07</span>解答時のセルフチェック</h2>
+  <ol class="checks">
+    <li>盤面のどの勘定も「片側だけ」動いている箇所がないか（6T勘すべてで両側に記入があるのが正常）。取引ごとに借方貸方合計を確認する時間はないので、<strong>T勘を埋める瞬間に必ず両側を同時に動かす</strong>癖で予防する。</li>
+    <li>数理計算上の差異・過去勤務費用の費用処理は、発生年度から正しい償却期間で処理されているか。<strong>実戦テク：未認識差異・未認識過去勤務費用の期首残高の横に、残存償却年数を <code>@5</code>、<code>@9</code> のようにメモしておく</strong>。これで「あと何年で償却し切るか／今期の償却額はいくらか」が一目で分かり、償却漏れ・年数間違いを防げる。発生年度ごとに束が違う場合は、束ごとに <code>@5／@3</code> のように併記。</li>
+  </ol>
+
+  <div class="callout">
+    <div class="label">TECHNIQUE</div>
+    残存年数メモの運用例：期首未認識差異 800（残存償却 @5）と書いてあれば、今期償却額 ＝ 800 ÷ 5 ＝ 160 が即算出できる。翌期は @4 に書き換える。当期発生の差異は発生年度から償却開始なので、その束には @10（平均残存勤務期間が10年の場合）等と新規にメモする。
+  </div>
+
+  <div class="callout">
+    <div class="label">FINAL</div>
+    この解法の強みは「ミスが可視化される」こと。どこかの勘定が片側だけ動いていたら、それは必ず仕訳漏れのサイン。未認識項目の残存年数メモと合わせて使えば、償却漏れと仕訳漏れの両方が盤面上で塞がる。
+  </div>
+</section>
+
+<footer>
+  <span>METHOD NOTE / TAISHOKU-KYUFU</span>
+  <span>T-ACCOUNT × 6 / INDIVIDUAL F/S</span>
+</footer>
+
+</div>
+</body>
+</html>
